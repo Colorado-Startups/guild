@@ -11,13 +11,17 @@ export function resolveLegacyRedirect(request: Request): Response | null {
     return null;
   }
 
-  const target = new URL(`${url.pathname}${url.search}`, CANONICAL_GUILD_ORIGIN).toString();
-  const status = request.method === 'GET' || request.method === 'HEAD' ? 301 : 308;
+  const targetUrl = new URL(CANONICAL_GUILD_ORIGIN);
+  targetUrl.pathname = url.pathname;
+  targetUrl.search = url.search;
+  const target = targetUrl.toString();
+  const isRead = request.method === 'GET' || request.method === 'HEAD';
+  const status = isRead ? 301 : 308;
   return new Response(null, {
     status,
     headers: {
       location: target,
-      'cache-control': request.method === 'GET' || request.method === 'HEAD' ? 'public, max-age=3600' : 'no-store',
+      'cache-control': isRead ? 'public, max-age=3600' : 'no-store',
     },
   });
 }
