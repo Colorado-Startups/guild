@@ -14,16 +14,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check latest Colorado-Startups/guildalf main commit
         id: check
         run: |
           LATEST=$(gh api repos/Colorado-Startups/guildalf/commits/main --jq '.sha')
+          if [[ ! "$LATEST" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Invalid upstream SHA: $LATEST" >&2
+            exit 1
+          fi
           CURRENT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('product.lock','utf8')).commit)")
           echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
           echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
-          if [ "$LATEST" != "$CURRENT" ]; then
+          SHORT="${LATEST:0:7}"
+          OPEN_PRS=$(gh pr list --state open --search "chore(lock): bump upstream guildalf to $SHORT in:title" --json number --jq 'length')
+          if [ "$LATEST" != "$CURRENT" ] && [ "$OPEN_PRS" = "0" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"

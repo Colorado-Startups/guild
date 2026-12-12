@@ -19,7 +19,7 @@ export function scanContent(filePath: string, text: string): string[] {
   if (/\b(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}\b/.test(text) || /\bsk-[A-Za-z0-9]{20,}\b/.test(text)) {
     failures.push(`${filePath}: contains token literal`);
   }
-  const emailMatches = text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) ?? [];
+  const emailMatches = text.match(/[A-Za-z0-9._%+\[\]-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) ?? [];
   for (const email of emailMatches) {
     const lower = email.toLowerCase();
     if (!ALLOWED_EMAIL_SUFFIXES.some((s) => lower.endsWith(s))) {
@@ -39,8 +39,6 @@ export function scanDirectory(rootDir: string): string[] {
       if (st.isDirectory()) {
         walk(full);
       } else {
-        // Skip unit test fixture strings inside tools/pii-guard.test.ts.
-        if (full.endsWith('pii-guard.test.ts')) continue;
         failures.push(...scanContent(full, readFileSync(full, 'utf8')));
       }
     }
