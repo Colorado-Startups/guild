@@ -1,0 +1,32 @@
+# Colorado Startups Founder Community Configuration
+community_name: "Colorado Startups"
+primary_domain: "guild.coloradostartups.org"
+legacy_redirect_domain: "community.coloradostartups.org"
+main_site_url: "https://coloradostartups.org"
+co_brand_line: "Built jointly by Colorado Startups and Colorado Compute."
+forum_mode: "cloudflare"
+decision_ref: "Decision 131"
+
+tiers:
+  - { code: L0, name: Trailhead, hall: l0-trailhead, band: "$0 to $10K" }
+  - { code: L1, name: Foothills, hall: l1-foothills, band: "$10K to $200K" }
+  - { code: L2, name: Basecamp, hall: l2-basecamp, band: "$200K to $1M" }
+  - { code: L3, name: Timberline, hall: l3-timberline, band: "$1M to $10M" }
+  - { code: L4, name: Alpine, hall: l4-alpine, band: "$10M to $100M" }
+  - { code: L5, name: 14er, hall: l5-14er, band: "$100M+ / Exit" }
+
+regions:
+  - photon-mountain
+  - space-peak
+  - fusion-canyon
+  - genome-basin
+  - aero-plateau
+  - therma-mesa
+
+adventures:
+  - first-ascent
+  - summit-raids
+  - weekly-bounties
+  - colorado-region-cup
+  - demo-rally
+  - mentor-boost
