@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SKIP_DIRS = new Set(['.git', 'node_modules', '.wrangler', 'dist']);
+const SKIP_DIRS = new Set(['.git', '.upstream', 'node_modules', '.wrangler', 'dist']);
 const ALLOWED_EMAIL_SUFFIXES = ['@users.noreply.github.com', '@example.org', '@example.com'];
 
 export function scanContent(filePath: string, text: string): string[] {

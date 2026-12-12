@@ -1,0 +1,16 @@
+{
+  "name": "colorado-startups-guild",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-upstream.mjs",
+    "test": "node --test tools/pii-guard.test.ts src/worker.test.ts",
+    "guard": "node tools/pii-guard.ts",
+    "deploy": "wrangler deploy"
+  }
+}
