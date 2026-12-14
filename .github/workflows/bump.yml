@@ -47,8 +47,12 @@ jobs:
           node -e '
             const fs = require("node:fs");
             const lock = JSON.parse(fs.readFileSync("product.lock", "utf8"));
+            lock.schema = "colorado-startups.product-lock/v1";
+            lock.repo = lock.repo || "Colorado-Startups/guildalf";
+            delete lock.upstream;
+            delete lock.updatedAt;
             lock.commit = process.env.LATEST;
-            lock.updatedAt = new Date().toISOString();
+            lock.updated_at = new Date().toISOString();
             fs.writeFileSync("product.lock", JSON.stringify(lock, null, 2) + "\n");
           '
           git add product.lock
