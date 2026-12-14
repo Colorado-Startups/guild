@@ -6,29 +6,9 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-function stripUnquotedComment(line) {
+function scanOutsideQuotes(text, onUnquoted) {
   let quote = null;
-  for (let i = 0; i < line.length; i += 1) {
-    const ch = line[i];
-    if (quote) {
-      if (ch === "\\" && quote === '"') {
-        i += 1;
-        continue;
-      }
-      if (ch === quote) quote = null;
-    } else if (ch === '"' || ch === "'") {
-      quote = ch;
-    } else if (ch === "#" && (i === 0 || /\s/.test(line[i - 1]))) {
-      return line.slice(0, i).trim();
-    }
-  }
-  return line.trim();
-}
-
-function splitOutsideQuotes(text, delimiter = ",") {
-  const parts = [];
-  let quote = null;
-  let start = 0;
+  let atScalarStart = true;
   for (let i = 0; i < text.length; i += 1) {
     const ch = text[i];
     if (quote) {
@@ -37,13 +17,41 @@ function splitOutsideQuotes(text, delimiter = ",") {
         continue;
       }
       if (ch === quote) quote = null;
-    } else if (ch === '"' || ch === "'") {
+      continue;
+    }
+    if ((ch === '"' || ch === "'") && atScalarStart) {
       quote = ch;
-    } else if (ch === delimiter) {
+      atScalarStart = false;
+      continue;
+    }
+    const result = onUnquoted(ch, i);
+    if (result !== undefined) return result;
+    if (ch === ":" || ch === "," || ch === "[" || ch === "{" || (ch === "-" && i === 0)) {
+      atScalarStart = true;
+    } else if (!/\s/.test(ch)) {
+      atScalarStart = false;
+    }
+  }
+  return undefined;
+}
+
+function stripUnquotedComment(line) {
+  const cut = scanOutsideQuotes(line, (ch, i) =>
+    ch === "#" && (i === 0 || /\s/.test(line[i - 1])) ? i : undefined,
+  );
+  return (cut === undefined ? line : line.slice(0, cut)).trim();
+}
+
+function splitOutsideQuotes(text, delimiter = ",") {
+  const parts = [];
+  let start = 0;
+  scanOutsideQuotes(text, (ch, i) => {
+    if (ch === delimiter) {
       parts.push(text.slice(start, i));
       start = i + 1;
     }
-  }
+    return undefined;
+  });
   parts.push(text.slice(start));
   return parts;
 }
@@ -74,7 +82,6 @@ export function parseGuildConfig(text) {
     if (!line) continue;
     if (/^[a-z_]+:$/.test(line)) {
       section = line.slice(0, -1);
-      if (!Array.isArray(config[section])) config[section] = [];
       continue;
     }
     if (line.startsWith("- ") && section) {
@@ -131,7 +138,10 @@ const REGION_META = {
 
 export function buildHalls(root = ROOT) {
   const cfg = parseGuildConfig(readFileSync(join(root, "guild.config.yaml"), "utf8"));
-  const primaryDomain = cfg.primary_domain || "guild.coloradostartups.org";
+  const primaryDomain =
+    typeof cfg.primary_domain === "string" && cfg.primary_domain.trim()
+      ? cfg.primary_domain.trim()
+      : "guild.coloradostartups.org";
   const primaryOrigin = `https://${primaryDomain}`;
 
   const levelHalls = cfg.tiers.map((t, index) => {

@@ -73,9 +73,11 @@ test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 6 canonical
       writeFileSync(
         join(commentDir, 'guild.config.yaml'),
         [
-          'community_name: "Test Guild" # inline comment',
+          'community_name: Founder\'s Guild # inline comment',
+          'primary_domain: # blank commented scalar should fall back cleanly',
+          'co_brand_line:',
           'tiers:',
-          '  - { code: L0, name: "Trail, Head", hall: l0-trailhead, band: "$0 to $10K" } # inline tier note',
+          "  - { code: L0, name: Founder's Trail, hall: l0-trailhead, band: '$0 to $10K' } # inline tier note",
           'regions:',
           '  - photon-mountain # region note',
           'custom_notes:',
@@ -83,9 +85,11 @@ test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 6 canonical
         ].join('\n'),
       );
       const customPayload = buildHalls(commentDir);
-      assert.equal(customPayload.halls[0]?.title, 'L0 Trail, Head ($0 to $10K)');
+      assert.equal(customPayload.community_name, "Founder's Guild");
+      assert.equal(customPayload.halls[0]?.title, "L0 Founder's Trail ($0 to $10K)");
       assert.equal(customPayload.halls[0]?.slug, 'l0-trailhead');
       assert.equal(customPayload.primary_domain, 'guild.coloradostartups.org');
+      assert.equal(customPayload.site_url, 'https://guild.coloradostartups.org');
     } finally {
       rmSync(commentDir, { recursive: true, force: true });
     }
