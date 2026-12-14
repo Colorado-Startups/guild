@@ -1,21 +1,25 @@
-name: CI
+name: ci
 
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  guard:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "24"
-      - run: node --test tools/pii-guard.test.ts src/worker.test.ts
-      - run: node tools/pii-guard.ts
+  ci:
+    uses: SoulCraft-Org/bastion/.github/workflows/ci-standard.yml@0719662ec0229ad14c8d1aca4a5f2dfd4c954abf # v7.2.0 plus 45 commits
+    with:
+      node-version: "24"
+      short: |
+        node --test tools/pii-guard.test.ts src/worker.test.ts
+        node tools/pii-guard.ts
+      standard: |
+        node --test tools/pii-guard.test.ts src/worker.test.ts
+        node tools/pii-guard.ts
