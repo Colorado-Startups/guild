@@ -30,7 +30,13 @@ function scanOutsideQuotes(text, onUnquoted) {
     }
     const result = onUnquoted(ch, i);
     if (result !== undefined) return result;
-    if (ch === ":" || ch === "," || ch === "[" || ch === "{" || (ch === "-" && atScalarStart && /\s/.test(text[i + 1] ?? ""))) {
+    if (
+      (ch === ":" && /\s/.test(text[i + 1] ?? "")) ||
+      ch === "," ||
+      ch === "[" ||
+      ch === "{" ||
+      (ch === "-" && i === 0 && /\s/.test(text[i + 1] ?? ""))
+    ) {
       atScalarStart = true;
     } else if (!/\s/.test(ch)) {
       atScalarStart = false;
