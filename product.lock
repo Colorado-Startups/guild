@@ -1,6 +1,7 @@
 {
-  "upstream": "Colorado-Startups/guildalf",
+  "schema": "colorado-startups.product-lock/v1",
+  "repo": "Colorado-Startups/guildalf",
   "ref": "main",
   "commit": "3684ee356228c6c764ab57ccbf12bd5094e65187",
-  "updatedAt": "2026-12-12T06:22:00Z"
+  "updated_at": "2026-12-12T06:22:00Z"
 }

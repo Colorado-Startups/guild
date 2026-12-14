@@ -11,14 +11,17 @@ const UPSTREAM_DIR = join(ROOT, '.upstream');
 const READY_PATH = join(UPSTREAM_DIR, '.synced-commit');
 
 const lock = JSON.parse(readFileSync(LOCK_PATH, 'utf8'));
-if (lock.upstream !== 'Colorado-Startups/guildalf') {
-  throw new Error(`Unexpected upstream repository in product.lock: ${lock.upstream}`);
+if (lock.schema !== 'colorado-startups.product-lock/v1') {
+  throw new Error(`Unexpected schema in product.lock: ${lock.schema}`);
+}
+if (lock.repo !== 'Colorado-Startups/guildalf') {
+  throw new Error(`Unexpected upstream repository in product.lock: ${lock.repo}`);
 }
 if (!/^[0-9a-f]{40}$/.test(String(lock.commit || ''))) {
   throw new Error(`product.lock commit must be a 40-char lowercase hex SHA, got: ${lock.commit}`);
 }
 
-const repoUrl = `https://github.com/${lock.upstream}.git`;
+const repoUrl = `https://github.com/${lock.repo}.git`;
 const currentCommit = existsSync(READY_PATH) ? readFileSync(READY_PATH, 'utf8').trim() : '';
 
 if (currentCommit !== lock.commit || !existsSync(join(UPSTREAM_DIR, 'worker', 'src', 'index.ts'))) {
@@ -41,4 +44,4 @@ if (currentCommit !== lock.commit || !existsSync(join(UPSTREAM_DIR, 'worker', 's
   writeFileSync(READY_PATH, `${lock.commit}\n`, 'utf8');
 }
 
-console.log(`Synced ${lock.upstream}@${lock.commit}`);
+console.log(`Synced ${lock.repo}@${lock.commit}`);
