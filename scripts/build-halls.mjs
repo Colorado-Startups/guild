@@ -6,6 +6,48 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
+function stripUnquotedComment(line) {
+  let quote = null;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (quote) {
+      if (ch === "\\" && quote === '"') {
+        i += 1;
+        continue;
+      }
+      if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === "#" && (i === 0 || /\s/.test(line[i - 1]))) {
+      return line.slice(0, i).trim();
+    }
+  }
+  return line.trim();
+}
+
+function splitOutsideQuotes(text, delimiter = ",") {
+  const parts = [];
+  let quote = null;
+  let start = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === "\\" && quote === '"') {
+        i += 1;
+        continue;
+      }
+      if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === delimiter) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts;
+}
+
 function unquote(raw) {
   const s = raw.trim();
   if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
@@ -16,7 +58,7 @@ function unquote(raw) {
 
 function parseFlowMap(inner) {
   const obj = {};
-  for (const part of inner.split(",")) {
+  for (const part of splitOutsideQuotes(inner, ",")) {
     const idx = part.indexOf(":");
     if (idx === -1) continue;
     obj[part.slice(0, idx).trim()] = unquote(part.slice(idx + 1));
@@ -28,13 +70,15 @@ export function parseGuildConfig(text) {
   const config = { tiers: [], regions: [], adventures: [] };
   let section = null;
   for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith("#")) continue;
+    const line = stripUnquotedComment(rawLine);
+    if (!line) continue;
     if (/^[a-z_]+:$/.test(line)) {
       section = line.slice(0, -1);
+      if (!Array.isArray(config[section])) config[section] = [];
       continue;
     }
     if (line.startsWith("- ") && section) {
+      if (!Array.isArray(config[section])) config[section] = [];
       const val = line.slice(2).trim();
       if (val.startsWith("{") && val.endsWith("}")) {
         config[section].push(parseFlowMap(val.slice(1, -1)));
@@ -87,18 +131,29 @@ const REGION_META = {
 
 export function buildHalls(root = ROOT) {
   const cfg = parseGuildConfig(readFileSync(join(root, "guild.config.yaml"), "utf8"));
-  const primaryOrigin = `https://${cfg.primary_domain || "guild.coloradostartups.org"}`;
+  const primaryDomain = cfg.primary_domain || "guild.coloradostartups.org";
+  const primaryOrigin = `https://${primaryDomain}`;
 
-  const levelHalls = cfg.tiers.map((t, index) => ({
-    slug: t.hall,
-    title: `${t.code} ${t.name} (${t.band})`,
-    category: "level",
-    tier_code: t.code,
-    band: t.band,
-    region_id: null,
-    url: `${primaryOrigin}/halls/${t.hall}`,
-    sort_order: 10 + index,
-  }));
+  const levelHalls = cfg.tiers.map((t, index) => {
+    if (!t || typeof t !== "object") {
+      throw new Error(`Invalid tier entry at index ${index}`);
+    }
+    for (const key of ["code", "name", "hall", "band"]) {
+      if (typeof t[key] !== "string" || !t[key].trim()) {
+        throw new Error(`Missing required tier field "${key}" at index ${index}`);
+      }
+    }
+    return {
+      slug: t.hall,
+      title: `${t.code} ${t.name} (${t.band})`,
+      category: "level",
+      tier_code: t.code,
+      band: t.band,
+      region_id: null,
+      url: `${primaryOrigin}/halls/${t.hall}`,
+      sort_order: 10 + index,
+    };
+  });
 
   const regionHalls = cfg.regions.map((id, index) => {
     const meta = REGION_META[id];
@@ -140,7 +195,7 @@ export function buildHalls(root = ROOT) {
   const payload = {
     schema: "colorado-startups.guild.halls/v1",
     community_name: cfg.community_name,
-    primary_domain: cfg.primary_domain,
+    primary_domain: primaryDomain,
     site_url: primaryOrigin,
     main_site_url: cfg.main_site_url,
     co_brand_line: cfg.co_brand_line,
@@ -159,7 +214,7 @@ export function buildHalls(root = ROOT) {
       "<!doctype html>",
       '<html lang="en"><head><meta charset="utf-8"><title>Colorado Startups Guild Feed</title></head>',
       "<body><h1>Colorado Startups Guild Public Feed</h1>",
-      `<p>Public hall and tier metadata for <a href="${primaryOrigin}">${cfg.primary_domain}</a> (zero PII).</p>`,
+      `<p>Public hall and tier metadata for <a href="${primaryOrigin}">${primaryDomain}</a> (zero PII).</p>`,
       '<ul><li><a href="./halls.json">halls.json</a></li></ul>',
       "</body></html>",
       "",

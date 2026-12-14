@@ -57,8 +57,38 @@ test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 6 canonical
     assert.equal(payload.halls.length, 14);
     const regions = payload.halls.filter((h) => h.category === 'region');
     assert.equal(regions.length, 6);
+    for (const hall of payload.halls) {
+      assert.ok(hall.slug && !hall.slug.includes('undefined'), hall.slug);
+      assert.ok(hall.title && !hall.title.includes('undefined'), hall.title);
+      assert.ok(hall.url.startsWith('https://guild.coloradostartups.org/halls/') && !hall.url.includes('undefined'), hall.url);
+    }
     const raw = readFileSync(join(dir, 'dist/halls.json'), 'utf8');
+    const html = readFileSync(join(dir, 'dist/index.html'), 'utf8');
     assert.deepEqual(scanContent('dist/halls.json', raw), []);
+    assert.deepEqual(scanContent('dist/index.html', html), []);
+
+    // Inline # comments, quoted commas, and custom list sections must parse safely.
+    const commentDir = mkdtempSync(join(tmpdir(), 'guild-comments-'));
+    try {
+      writeFileSync(
+        join(commentDir, 'guild.config.yaml'),
+        [
+          'community_name: "Test Guild" # inline comment',
+          'tiers:',
+          '  - { code: L0, name: "Trail, Head", hall: l0-trailhead, band: "$0 to $10K" } # inline tier note',
+          'regions:',
+          '  - photon-mountain # region note',
+          'custom_notes:',
+          '  - "entry one"',
+        ].join('\n'),
+      );
+      const customPayload = buildHalls(commentDir);
+      assert.equal(customPayload.halls[0]?.title, 'L0 Trail, Head ($0 to $10K)');
+      assert.equal(customPayload.halls[0]?.slug, 'l0-trailhead');
+      assert.equal(customPayload.primary_domain, 'guild.coloradostartups.org');
+    } finally {
+      rmSync(commentDir, { recursive: true, force: true });
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
