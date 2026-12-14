@@ -78,16 +78,19 @@ test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 6 canonical
           'co_brand_line:',
           'tiers:',
           "  - { code: L0, name: Founder's Trail, hall: l0-trailhead, band: '$0 to $10K' } # inline tier note",
+          "  - { code: L1, name: 'Founder''s Trail #1, Head', hall: l1-basecamp, band: '$10K to $100K' }",
           'regions:',
           '  - photon-mountain # region note',
           'custom_notes:',
-          '  - "entry one"',
+          '  - "Demo Rally #2" # public label',
         ].join('\n'),
       );
       const customPayload = buildHalls(commentDir);
       assert.equal(customPayload.community_name, "Founder's Guild");
+      assert.equal(customPayload.co_brand_line, undefined);
       assert.equal(customPayload.halls[0]?.title, "L0 Founder's Trail ($0 to $10K)");
       assert.equal(customPayload.halls[0]?.slug, 'l0-trailhead');
+      assert.equal(customPayload.halls[1]?.title, "L1 Founder's Trail #1, Head ($10K to $100K)");
       assert.equal(customPayload.primary_domain, 'guild.coloradostartups.org');
       assert.equal(customPayload.site_url, 'https://guild.coloradostartups.org');
     } finally {

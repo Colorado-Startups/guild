@@ -16,6 +16,10 @@ function scanOutsideQuotes(text, onUnquoted) {
         i += 1;
         continue;
       }
+      if (quote === "'" && ch === "'" && text[i + 1] === "'") {
+        i += 1;
+        continue;
+      }
       if (ch === quote) quote = null;
       continue;
     }
@@ -26,7 +30,7 @@ function scanOutsideQuotes(text, onUnquoted) {
     }
     const result = onUnquoted(ch, i);
     if (result !== undefined) return result;
-    if (ch === ":" || ch === "," || ch === "[" || ch === "{" || (ch === "-" && i === 0)) {
+    if (ch === ":" || ch === "," || ch === "[" || ch === "{" || (ch === "-" && atScalarStart && /\s/.test(text[i + 1] ?? ""))) {
       atScalarStart = true;
     } else if (!/\s/.test(ch)) {
       atScalarStart = false;
@@ -36,10 +40,11 @@ function scanOutsideQuotes(text, onUnquoted) {
 }
 
 function stripUnquotedComment(line) {
-  const cut = scanOutsideQuotes(line, (ch, i) =>
-    ch === "#" && (i === 0 || /\s/.test(line[i - 1])) ? i : undefined,
+  const text = line.trimStart();
+  const cut = scanOutsideQuotes(text, (ch, i) =>
+    ch === "#" && (i === 0 || /\s/.test(text[i - 1])) ? i : undefined,
   );
-  return (cut === undefined ? line : line.slice(0, cut)).trim();
+  return (cut === undefined ? text : text.slice(0, cut)).trim();
 }
 
 function splitOutsideQuotes(text, delimiter = ",") {
@@ -58,8 +63,11 @@ function splitOutsideQuotes(text, delimiter = ",") {
 
 function unquote(raw) {
   const s = raw.trim();
-  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+  if (s.length >= 2 && s.startsWith('"') && s.endsWith('"')) {
     return s.slice(1, -1);
+  }
+  if (s.length >= 2 && s.startsWith("'") && s.endsWith("'")) {
+    return s.slice(1, -1).replaceAll("''", "'");
   }
   return s;
 }
