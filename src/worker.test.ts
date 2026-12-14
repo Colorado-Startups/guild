@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { CANONICAL_GUILD_ORIGIN, resolveLegacyRedirect } from './redirect.ts';
+import { buildHalls, ROOT as GUILD_ROOT } from '../scripts/build-halls.mjs';
+import { scanContent } from '../tools/pii-guard.ts';
 
 test('legacy community.coloradostartups.org GET/HEAD returns 301 preserving path and query', () => {
   for (const method of ['GET', 'HEAD'] as const) {
@@ -41,4 +46,20 @@ test('legacy community.coloradostartups.org POST preserves method via 308 perman
 test('canonical guild.coloradostartups.org passes through without redirect', () => {
   const req = new Request('https://guild.coloradostartups.org/trophies', { method: 'GET' });
   assert.equal(resolveLegacyRedirect(req), null);
+});
+
+test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 6 canonical regions', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'guild-halls-'));
+  try {
+    writeFileSync(join(dir, 'guild.config.yaml'), readFileSync(join(GUILD_ROOT, 'guild.config.yaml'), 'utf8'));
+    const payload = buildHalls(dir);
+    assert.equal(payload.tiers.length, 6);
+    assert.equal(payload.halls.length, 14);
+    const regions = payload.halls.filter((h) => h.category === 'region');
+    assert.equal(regions.length, 6);
+    const raw = readFileSync(join(dir, 'dist/halls.json'), 'utf8');
+    assert.deepEqual(scanContent('dist/halls.json', raw), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
