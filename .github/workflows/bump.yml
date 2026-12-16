@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   bump:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -18,6 +19,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
 
       - name: Check latest Colorado-Startups/guildalf main commit
         id: check
@@ -61,7 +64,7 @@ jobs:
           git add product.lock
           git commit -s -m "chore(lock): bump upstream guildalf to ${LATEST:0:7}"
           git push origin "$BRANCH"
-          gh pr create --draft --title "chore(lock): bump upstream guildalf to ${LATEST:0:7}" --body "Updates \`product.lock\` to \`Colorado-Startups/guildalf@${LATEST}\`."
+          gh pr create --base main --draft --title "chore(lock): bump upstream guildalf to ${LATEST:0:7}" --body "Updates \`product.lock\` to \`Colorado-Startups/guildalf@${LATEST}\`."
         env:
           LATEST: ${{ steps.check.outputs.latest }}
           GH_TOKEN: ${{ github.token }}

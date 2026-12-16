@@ -103,3 +103,10 @@ test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 6 canonical
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('upstream bump starts from reviewed main and uses the same pull request base', () => {
+  const workflow = readFileSync(join(GUILD_ROOT, '.github/workflows/bump.yml'), 'utf8');
+  for (const required of ["if: github.ref == 'refs/heads/main'", 'ref: refs/heads/main', 'gh pr create --base main --draft']) {
+    assert.ok(workflow.includes(required), `Missing bump isolation: ${required}`);
+  }
+});
