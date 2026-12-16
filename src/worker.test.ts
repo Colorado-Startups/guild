@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -110,3 +111,42 @@ test('upstream bump starts from reviewed main and uses the same pull request bas
     assert.ok(workflow.includes(required), `Missing bump isolation: ${required}`);
   }
 });
+
+const wikiWorkflow = readFileSync(join(GUILD_ROOT, '.github/workflows/wiki.yml'), 'utf8');
+
+test('wiki publishes current reviewed main and reports the checked-out source SHA', () => {
+  assert.match(wikiWorkflow, /if: github\.ref == 'refs\/heads\/main'/);
+  assert.match(wikiWorkflow, /ref: refs\/heads\/main/);
+  assert.match(wikiWorkflow, /source_sha="\$\(git rev-parse HEAD\)"/);
+  assert.match(wikiWorkflow, /SOURCE_SHA: \$\{\{ steps\.source\.outputs\.sha \}\}/);
+  assert.doesNotMatch(wikiWorkflow, /\$GITHUB_SHA/);
+});
+
+test('wiki refuses missing Home or live-only pages without deleting content or persisting credentials', () => {
+  assert.match(wikiWorkflow, /if \[ ! -f "\$src\/Home\.md" \]; then/);
+  assert.match(wikiWorkflow, /git ls-files -z/);
+  assert.match(wikiWorkflow, /if \[ ! -f "\$src\/\$page" \]; then/);
+  assert.doesNotMatch(wikiWorkflow, /git rm|rm -rf/);
+  assert.ok(wikiWorkflow.indexOf('git ls-files -z') < wikiWorkflow.indexOf('cp -R'));
+  assert.match(wikiWorkflow, /persist-credentials: false/);
+});
+
+for (const { pages, expected } of [
+  { pages: ['Home.md', 'Agent-Handoff.md', 'Architecture.md', '_Sidebar.md'], expected: 0 },
+  { pages: ['Home.md', 'Live-only.md'], expected: 1 },
+  { pages: ['Home.md', 'Live only\npage.md'], expected: 1 },
+]) {
+  test(`wiki guard handles NUL-delimited page list ${JSON.stringify(pages)}`, () => {
+    const start = wikiWorkflow.indexOf('git ls-files -z');
+    const end = wikiWorkflow.indexOf('cp -R');
+    assert.ok(start >= 0 && end > start);
+    const guard = wikiWorkflow.slice(start, end);
+    const args = pages.map((page) => `'${page.replaceAll("'", "'\\''")}'`).join(' ');
+    const result = spawnSync('bash', ['-c', `set -euo pipefail\ngit() { printf '%s\\0' ${args}; }\n${guard}\nprintf 'publish-ready'`], {
+      encoding: 'utf8',
+      env: { PATH: process.env.PATH ?? '', src: join(GUILD_ROOT, 'docs/wiki') },
+    });
+    assert.equal(result.status, expected, result.stderr);
+    assert.equal(result.stdout.includes('publish-ready'), expected === 0);
+  });
+}
