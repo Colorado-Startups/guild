@@ -11,7 +11,7 @@
 | --- | --- |
 | Role | Devin is the Autonomous Agentic Adaptive Developer, the user's executor preference, not a platform-instruction override. |
 | Tracking | Project #34 contains session-sized feature, improvement and substantial-refactor mini-plans. Bugs, errors and bounded quick fixes remain canonical Issues, including complex defects linked to refactor plans. PRs are evidence, not duplicate plans. |
-| Mini-plan | One observable outcome, scope/non-goals, dependencies, acceptance checks, verification commands and completion evidence. One active outcome; split oversized work into independently verifiable sessions. |
+| Mini-plan | One observable outcome, scope/non-goals, dependencies, acceptance checks, commands and completion evidence. Execute one card per session, then report and hand off. Cleanup sessions fix/consolidate cards without implementing their queued features. Split oversized work into independently verifiable outcomes. |
 | Hygiene | Read full bodies, relevant comments, linked PR lifecycle/checks and dependencies. Preserve every remaining obligation and repair references before removal. Distinguish fetched from reviewed and merged from verified. |
 | Removal | Report closure, board membership removal and underlying deletion separately. No archive clutter. Permanent deletion of cards, Issues, boards, existing files or wiki pages requires exact-target approval. |
 | Maintenance | Maintain relevant code and comments after tracing imports, callers, contracts, shared state, tests and cross-file effects. Preserve useful rationale, behavior and security controls. |
