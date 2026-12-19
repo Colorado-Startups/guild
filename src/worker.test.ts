@@ -55,7 +55,7 @@ test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 6 canonical
     writeFileSync(join(dir, 'guild.config.yaml'), readFileSync(join(GUILD_ROOT, 'guild.config.yaml'), 'utf8'));
     const payload = buildHalls(dir);
     assert.equal(payload.tiers.length, 6);
-    assert.equal(payload.halls.length, 14);
+    assert.equal(payload.halls.length, 15);
     const regions = payload.halls.filter((h) => h.category === 'region');
     assert.equal(regions.length, 6);
     for (const hall of payload.halls) {
