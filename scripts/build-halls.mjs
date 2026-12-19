@@ -143,10 +143,15 @@ const REGION_META = {
     cities: ["Centennial", "Lone Tree", "Greenwood Village"],
     summary: "Centennial, Lone Tree, and Greenwood Village aviation and autonomous systems hub.",
   },
-  "therma-mesa": {
-    title: "Therma Mesa",
+  "therma-caldera": {
+    title: "Therma Caldera",
     cities: ["Durango", "Bayfield", "Ignacio"],
     summary: "Durango, Bayfield, and Ignacio geothermal, rural tech, and Southwest Colorado builders.",
+  },
+  "helios-mesa": {
+    title: "Helios Mesa",
+    cities: ["Grand Junction", "Fruita", "Palisade"],
+    summary: "Grand Junction, Fruita, and Palisade Western Slope founders and builders.",
   },
 };
 

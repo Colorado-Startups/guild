@@ -49,15 +49,34 @@ test('canonical guild.coloradostartups.org passes through without redirect', () 
   assert.equal(resolveLegacyRedirect(req), null);
 });
 
-test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 6 canonical regions', () => {
+test('legacy /halls/therma-mesa redirects in a single hop on both hosts preserving subpath and query', () => {
+  for (const host of ['guild.coloradostartups.org', 'community.coloradostartups.org']) {
+    for (const suffix of ['', '/', '/topics?sort=new']) {
+      const getRes = resolveLegacyRedirect(new Request(`https://${host}/halls/therma-mesa${suffix}`, { method: 'GET' }));
+      assert.ok(getRes, `${host}${suffix}`);
+      assert.equal(getRes.status, 301);
+      assert.equal(getRes.headers.get('location'), `${CANONICAL_GUILD_ORIGIN}/halls/therma-caldera${suffix}`);
+    }
+    const postRes = resolveLegacyRedirect(
+      new Request(`https://${host}/halls/therma-mesa/topics?x=1`, { method: 'POST', body: '{}' }),
+    );
+    assert.ok(postRes, host);
+    assert.equal(postRes.status, 308);
+    assert.equal(postRes.headers.get('location'), `${CANONICAL_GUILD_ORIGIN}/halls/therma-caldera/topics?x=1`);
+  }
+  // Prefix lookalikes must not rewrite.
+  assert.equal(resolveLegacyRedirect(new Request('https://guild.coloradostartups.org/halls/therma-mesa-extra')), null);
+});
+
+test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 7 canonical regions', () => {
   const dir = mkdtempSync(join(tmpdir(), 'guild-halls-'));
   try {
     writeFileSync(join(dir, 'guild.config.yaml'), readFileSync(join(GUILD_ROOT, 'guild.config.yaml'), 'utf8'));
     const payload = buildHalls(dir);
     assert.equal(payload.tiers.length, 6);
-    assert.equal(payload.halls.length, 14);
+    assert.equal(payload.halls.length, 15);
     const regions = payload.halls.filter((h) => h.category === 'region');
-    assert.equal(regions.length, 6);
+    assert.equal(regions.length, 7);
     for (const hall of payload.halls) {
       assert.ok(hall.slug && !hall.slug.includes('undefined'), hall.slug);
       assert.ok(hall.title && !hall.title.includes('undefined'), hall.title);
