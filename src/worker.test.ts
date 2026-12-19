@@ -49,7 +49,7 @@ test('canonical guild.coloradostartups.org passes through without redirect', () 
   assert.equal(resolveLegacyRedirect(req), null);
 });
 
-test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 6 canonical regions', () => {
+test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 7 canonical regions', () => {
   const dir = mkdtempSync(join(tmpdir(), 'guild-halls-'));
   try {
     writeFileSync(join(dir, 'guild.config.yaml'), readFileSync(join(GUILD_ROOT, 'guild.config.yaml'), 'utf8'));
@@ -57,7 +57,7 @@ test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 6 canonical
     assert.equal(payload.tiers.length, 6);
     assert.equal(payload.halls.length, 15);
     const regions = payload.halls.filter((h) => h.category === 'region');
-    assert.equal(regions.length, 6);
+    assert.equal(regions.length, 7);
     for (const hall of payload.halls) {
       assert.ok(hall.slug && !hall.slug.includes('undefined'), hall.slug);
       assert.ok(hall.title && !hall.title.includes('undefined'), hall.title);
