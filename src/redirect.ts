@@ -3,16 +3,30 @@
 
 export const CANONICAL_GUILD_ORIGIN = 'https://guild.coloradostartups.org';
 export const LEGACY_COMMUNITY_HOST = 'community.coloradostartups.org';
+const LEGACY_HALL_SLUGS: Readonly<Record<string, string>> = {
+  'therma-mesa': 'therma-caldera',
+};
+
+function normalizeHallPath(pathname: string): string {
+  for (const [oldSlug, newSlug] of Object.entries(LEGACY_HALL_SLUGS)) {
+    const prefix = `/halls/${oldSlug}`;
+    if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+      return `/halls/${newSlug}${pathname.slice(prefix.length)}`;
+    }
+  }
+  return pathname;
+}
 
 export function resolveLegacyRedirect(request: Request): Response | null {
   const url = new URL(request.url);
   const host = url.hostname.toLowerCase().replace(/\.+$/, '');
-  if (host !== LEGACY_COMMUNITY_HOST) {
+  const normalizedPath = normalizeHallPath(url.pathname);
+  if (host !== LEGACY_COMMUNITY_HOST && normalizedPath === url.pathname) {
     return null;
   }
 
   const targetUrl = new URL(CANONICAL_GUILD_ORIGIN);
-  targetUrl.pathname = url.pathname;
+  targetUrl.pathname = normalizedPath;
   targetUrl.search = url.search;
   const target = targetUrl.toString();
   const isRead = request.method === 'GET' || request.method === 'HEAD';

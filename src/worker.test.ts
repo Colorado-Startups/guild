@@ -49,6 +49,25 @@ test('canonical guild.coloradostartups.org passes through without redirect', () 
   assert.equal(resolveLegacyRedirect(req), null);
 });
 
+test('legacy /halls/therma-mesa redirects in a single hop on both hosts preserving subpath and query', () => {
+  for (const host of ['guild.coloradostartups.org', 'community.coloradostartups.org']) {
+    for (const suffix of ['', '/', '/topics?sort=new']) {
+      const getRes = resolveLegacyRedirect(new Request(`https://${host}/halls/therma-mesa${suffix}`, { method: 'GET' }));
+      assert.ok(getRes, `${host}${suffix}`);
+      assert.equal(getRes.status, 301);
+      assert.equal(getRes.headers.get('location'), `${CANONICAL_GUILD_ORIGIN}/halls/therma-caldera${suffix}`);
+    }
+    const postRes = resolveLegacyRedirect(
+      new Request(`https://${host}/halls/therma-mesa/topics?x=1`, { method: 'POST', body: '{}' }),
+    );
+    assert.ok(postRes, host);
+    assert.equal(postRes.status, 308);
+    assert.equal(postRes.headers.get('location'), `${CANONICAL_GUILD_ORIGIN}/halls/therma-caldera/topics?x=1`);
+  }
+  // Prefix lookalikes must not rewrite.
+  assert.equal(resolveLegacyRedirect(new Request('https://guild.coloradostartups.org/halls/therma-mesa-extra')), null);
+});
+
 test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 7 canonical regions', () => {
   const dir = mkdtempSync(join(tmpdir(), 'guild-halls-'));
   try {
