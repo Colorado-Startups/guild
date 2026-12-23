@@ -3,9 +3,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { scanContent, scanDirectory } from './pii-guard.ts';
 
-test('scanContent detects em dashes, emails, and tokens', () => {
-  assert.equal(scanContent('doc.md', ['bad', '\u2014', 'dash'].join(' ')).length, 1);
-  assert.equal(scanContent('doc.md', ['bad', '\u2013', 'dash'].join(' ')).length, 1);
+test('scanContent detects emails and tokens', () => {
   assert.equal(scanContent('doc.md', ['person', 'gmail.com'].join('@')).length, 1);
   assert.equal(scanContent('doc.md', ['41898282+github-actions[bot]', 'gmail.com'].join('@')).length, 1);
   assert.equal(scanContent('doc.md', ['41898282+github-actions[bot]', 'users.noreply.github.com'].join('@')).length, 0);

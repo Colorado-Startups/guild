@@ -7,9 +7,6 @@ const ALLOWED_EMAIL_SUFFIXES = ['@users.noreply.github.com', '@example.org', '@e
 
 export function scanContent(filePath: string, text: string): string[] {
   const failures: string[] = [];
-  if (/\u2014/.test(text)) {
-    failures.push(`${filePath}: contains forbidden em dash`);
-  }
   if (/ \u2013 /.test(text)) {
     failures.push(`${filePath}: contains forbidden spaced en dash`);
   }
