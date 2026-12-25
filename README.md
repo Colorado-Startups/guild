@@ -1,6 +1,8 @@
 # Colorado Startups Guild (`Colorado-Startups/guild`)
 
-Public pretend-customer instance of [`Colorado-Startups/guildalf`](https://github.com/Colorado-Startups/guildalf) for the **Colorado Startups Founder Community** at [`https://guild.coloradostartups.org`](https://guild.coloradostartups.org) (`301` redirect from `community.coloradostartups.org`).
+Public pretend-customer instance of **Guildalf** (open-source AI-powered **Hero Agent**, [`Colorado-Startups/guildalf`](https://github.com/Colorado-Startups/guildalf)) for the **Colorado Startups Founder Community** at [`https://guild.coloradostartups.org`](https://guild.coloradostartups.org) (`301` redirect from `community.coloradostartups.org`).
+
+> Guildalf is an open-source Hero Agent from Colorado Startups. It runs in your own AI tool and can make mistakes, so inspect its previews and review Cloudflare or GitHub changes before shipping ([`Colorado-Startups/brand@v5.10.0`](https://github.com/Colorado-Startups/brand/releases/tag/v5.10.0), Decision 147).
 
 ## Architecture
 
