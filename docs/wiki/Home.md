@@ -1,8 +1,10 @@
 # Colorado Startups Guild
 
+> Guildalf is an open-source Hero Agent from Colorado Startups. It runs in your own AI tool and can make mistakes, so inspect its previews and review Cloudflare or GitHub changes before shipping ([`Colorado-Startups/brand@v5.10.0`](https://github.com/Colorado-Startups/brand/releases/tag/v5.10.0), Decision 147).
+
 | Surface | Contract |
 | --- | --- |
-| Instance | Public customer-style deployment of [Guildalf](https://github.com/Colorado-Startups/guildalf) at [guild.coloradostartups.org](https://guild.coloradostartups.org). |
+| Instance | Public customer-style deployment of [Guildalf](https://github.com/Colorado-Startups/guildalf) (open-source AI-powered Hero Agent) at [guild.coloradostartups.org](https://guild.coloradostartups.org). |
 | Legacy origin | community.coloradostartups.org redirects to the canonical origin. GET/HEAD use 301; POST uses method-preserving 308. |
 | Engine source | [product.lock](https://github.com/Colorado-Startups/guild/blob/main/product.lock) is authoritative. [bump.yml](https://github.com/Colorado-Startups/guild/blob/main/.github/workflows/bump.yml) starts from reviewed main and opens a draft PR against the same base. No automatic latest-main upgrade. |
 | Work tracking | [Board #34](https://github.com/orgs/Colorado-Startups/projects/34) holds session-sized improvements. [Issues](https://github.com/Colorado-Startups/guild/issues) hold bounded defects. Do not infer an empty backlog from closed bootstrap Issues. |
