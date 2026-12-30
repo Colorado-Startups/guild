@@ -21,7 +21,7 @@ flowchart LR
 | Progression Tiers | Decision 131 Level 0 Trailhead to Level 5 14er (`private_metric_usd` server-only) |
 | Regional Hubs | 7 Colorado Regions (`Photon Mountain`, `Fluxon Ridge`, `Plasma Prairie`, `Neuron Basin`, `Graviton Upland`, `Therma Mesa`, `Zeolite Plateau`) |
 | Karma & Recognition | Rolling 30d/90d `Sparks`, permanent `Renown`, and 8 Trophies |
-| Auth & PQ Security | `@colorado-startups/post-quantum-encrypted-logins` via `guildalf@a9c220f` (`/login`, `/security`, Passkeys, `ML-KEM-768` TOTP, public `ML-DSA-65` JWKS, optional Webseidon PQ SSO with host-only cookies and 403 RP/issuer guard, and signed one-way PII-free Quest Badge Bridge) |
+| Auth & PQ Security | `@colorado-startups/post-quantum-encrypted-logins` and `@colorado-startups/character-kit@^1.9.0` via `guildalf@bab3777` (`/login`, `/security`, Passkeys, `ML-KEM-768` TOTP, public `ML-DSA-65` JWKS, optional Webseidon PQ SSO with host-only cookies and 403 RP/issuer guard, signed one-way PII-free Quest Badge Bridge, A2A `/.well-known/agent-card.json`, SEP-2127 `/mcp/server-card`, `Sec-Fetch-Site` + `Origin` CSRF alignment, and base64url session signing with non-breaking legacy hex rotation) |
 | Public Board & Wiki | [Board #34](https://github.com/orgs/Colorado-Startups/projects/34) has session-sized feature/refactor mini-plans; [Issues](https://github.com/Colorado-Startups/guild/issues) hold defects and bounded fixes; [Wiki](https://github.com/Colorado-Startups/guild/wiki) publication is separate from PR merge |
 
 ## Verification

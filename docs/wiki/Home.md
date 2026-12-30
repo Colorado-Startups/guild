@@ -13,14 +13,17 @@
 
 ## Observed live behavior
 
-| Read-only check, 2026-12-30 (`guild@f2a0a49`, `guildalf@a9c220f`, Worker `bfbcfbd9-d631-43ac-b25c-323d52a99e5e`) | Observation and limit |
+| Read-only check, 2026-12-30 (`guild@045293a`, `guildalf@bab3777`, Worker `cfe42a6d-6acc-4291-b4ac-a12e293387a1`) | Observation and limit |
 | --- | --- |
 | GET /health | HTTP 200, D1/R2 available. Health alone does not attest a completed founder session. |
-| HEAD legacy origin | HTTP 301 to https://guild.coloradostartups.org/ (historical 2026-12-16 check). POST 308 redirect behavior is covered by repository tests. |
+| HEAD legacy origin | HTTP 301 to https://guild.coloradostartups.org/ (historical 2026-12-16 check) and HTTP 301 on `/.well-known/agent-card.json` (2026-12-30). POST 308 redirect behavior is covered by repository tests. |
 | GET /api/auth/status | HTTP 200 with `passkeys_enabled`, `totp_enabled`, `password_auth_enabled`, `signing_jwks_enabled`, `ai_connectors_enabled`, and `webseidon_sso_enabled` all `true`. |
 | GET /.well-known/jwks.json | HTTP 200 returning public-only `AKP` `ML-DSA-65` key (`kid: guildalf-dsa-v2`). |
+| GET /.well-known/agent-card.json | HTTP 200 (`a2a/1.0`, `slug: guildalf`, 7 skills, `capabilities.pqFederation: true`, `ETag`, CORS `*`, `nosniff`); `If-None-Match` returns HTTP 304. |
+| GET /mcp/server-card | HTTP 200 (`application/mcp-server-card+json`, `name: io.github.Colorado-Startups/guildalf`, `ETag`, CORS `*`); `If-None-Match` returns HTTP 304; `OPTIONS` returns HTTP 204. |
 | GET /.well-known/oauth-authorization-server & /.well-known/oauth-protected-resource | HTTP 200 for D1-backed OAuth 2.1 AI connector metadata and `/mcp` resource metadata. This does not establish compatibility with every external client. |
 | GET /login & GET /security | HTTP 200 with strict CSP; visually verified live on `guild.coloradostartups.org` with green `Edge TLS: pq:X25519MLKEM768` badge. |
+| POST /auth/logout (`Sec-Fetch-Site: cross-site`) | HTTP 403 `csrf_origin_mismatch` even with matching `Origin`. |
 | POST /auth/webseidon/sso | HTTP 401 `missing_header` on Guild origin; HTTP 403 `csrf_origin_mismatch` from `https://coloradostartups.org`. |
 
 ## Navigation and publication
