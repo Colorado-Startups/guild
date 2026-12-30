@@ -10,6 +10,8 @@
 
 | Work | Destination and next proof |
 | --- | --- |
+| GL-1 PQ encrypted logins, Webseidon SSO & Quest Badge Bridge | Completed (`guildalf` `PR #94` `a9c220f`, `guild` `PR #28` `f2a0a49`). PQ secrets provisioned, remote D1 migration `0009` applied on `guildalf-db`, and Worker version `bfbcfbd9-d631-43ac-b25c-323d52a99e5e` verified live on `2026-12-30`. |
+| Founders Guild isolation & `/founders/` quest handoff (Board #34 P1) | Next queued Board #34 P1 mini-plan (`?level=&track=` referral docs/checks and homepage re-enable readiness gate), coordinated with [Issue #16](https://github.com/Colorado-Startups/guild/issues/16). |
 | Clean-checkout deployment tooling | [Issue #16](https://github.com/Colorado-Startups/guild/issues/16). Establish a declared reproducible Wrangler executable before calling a clean deployment path verified. |
 | Aggregate regional adventure feed | Session-sized mini-plan on [Board #34](https://github.com/orgs/Colorado-Startups/projects/34). Preserve zero-PII output and canonical regions; do not combine unrelated defects into this feature. |
 | Existing source correction | [PR #15](https://github.com/Colorado-Startups/guild/pull/15) isolates bump workflows to reviewed main. It did not dispatch an upstream bump, update the pin or deploy the Worker. |

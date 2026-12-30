@@ -13,11 +13,15 @@
 
 ## Observed live behavior
 
-| Read-only check, 2026-12-16 | Observation and limit |
+| Read-only check, 2026-12-30 (`guild@f2a0a49`, `guildalf@a9c220f`, Worker `bfbcfbd9-d631-43ac-b25c-323d52a99e5e`) | Observation and limit |
 | --- | --- |
-| GET /health | HTTP 200, service guildalf, reported version 0.2.0, D1/R2 available. This is health evidence, not an attestation of the deployed Git SHA. |
-| HEAD legacy origin | HTTP 301 to https://guild.coloradostartups.org/. POST redirect behavior is separately covered by repository tests. |
-| GET /.well-known/oauth-protected-resource | HTTP 200 with the public /mcp resource and read scopes. This does not establish a complete authorization-server flow, founder session or compatibility with every external client. |
+| GET /health | HTTP 200, D1/R2 available. Health alone does not attest a completed founder session. |
+| HEAD legacy origin | HTTP 301 to https://guild.coloradostartups.org/ (historical 2026-12-16 check). POST 308 redirect behavior is covered by repository tests. |
+| GET /api/auth/status | HTTP 200 with `passkeys_enabled`, `totp_enabled`, `password_auth_enabled`, `signing_jwks_enabled`, `ai_connectors_enabled`, and `webseidon_sso_enabled` all `true`. |
+| GET /.well-known/jwks.json | HTTP 200 returning public-only `AKP` `ML-DSA-65` key (`kid: guildalf-dsa-v2`). |
+| GET /.well-known/oauth-authorization-server & /.well-known/oauth-protected-resource | HTTP 200 for D1-backed OAuth 2.1 AI connector metadata and `/mcp` resource metadata. This does not establish compatibility with every external client. |
+| GET /login & GET /security | HTTP 200 with strict CSP; visually verified live on `guild.coloradostartups.org` with green `Edge TLS: pq:X25519MLKEM768` badge. |
+| POST /auth/webseidon/sso | HTTP 401 `missing_header` on Guild origin; HTTP 403 `csrf_origin_mismatch` from `https://coloradostartups.org`. |
 
 ## Navigation and publication
 
