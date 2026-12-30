@@ -16,7 +16,7 @@ jobs:
   ci:
     uses: SoulCraft-Org/bastion/.github/workflows/ci-standard.yml@0719662ec0229ad14c8d1aca4a5f2dfd4c954abf # v7.2.0 plus 45 commits
     with:
-      node-version: "24"
+      node-version: "26"
       short: |
         node --test tools/pii-guard.test.ts src/worker.test.ts
         node tools/pii-guard.ts
