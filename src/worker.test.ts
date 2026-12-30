@@ -167,6 +167,67 @@ test('upstream bump starts from reviewed main and uses the same pull request bas
   }
 });
 
+test('legacy redirects preserve ?level=&track= referral queries across /, /tiers, and legacy halls', () => {
+  const cases: Array<[string, string]> = [
+    [
+      'https://community.coloradostartups.org/?level=L3&track=capital',
+      `${CANONICAL_GUILD_ORIGIN}/?level=L3&track=capital`,
+    ],
+    [
+      'https://community.coloradostartups.org/tiers?level=L3&track=capital',
+      `${CANONICAL_GUILD_ORIGIN}/tiers?level=L3&track=capital`,
+    ],
+    [
+      'https://community.coloradostartups.org/tiers?level=L2&track=revenue_led',
+      `${CANONICAL_GUILD_ORIGIN}/tiers?level=L2&track=revenue_led`,
+    ],
+    [
+      'https://community.coloradostartups.org/halls/space-peak?level=L3&track=capital',
+      `${CANONICAL_GUILD_ORIGIN}/halls/fluxon-ridge?level=L3&track=capital`,
+    ],
+  ];
+  for (const [input, expected] of cases) {
+    const res = resolveLegacyRedirect(new Request(input, { method: 'GET' }));
+    assert.ok(res, `Expected redirect for ${input}`);
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get('location'), expected);
+  }
+});
+
+test('wrangler.jsonc isolates Guild D1, R2, routes, and email subdomain from coloradostartups.org', () => {
+  const raw = readFileSync(join(GUILD_ROOT, 'wrangler.jsonc'), 'utf8');
+  const stripped = raw.replace(/^\s*\/\/.*$/gm, '');
+  const config = JSON.parse(stripped) as {
+    routes?: Array<{ pattern: string; custom_domain?: boolean }>;
+    d1_databases?: Array<{ database_name: string; database_id: string }>;
+    r2_buckets?: Array<{ bucket_name: string }>;
+    vars?: Record<string, string>;
+  };
+  const db = config.d1_databases?.[0];
+  assert.equal(db?.database_name, 'guildalf-db');
+  assert.notEqual(db?.database_id, '7aa9f992-c819-49db-9fc1-341fbb6b0e33');
+  assert.notEqual(db?.database_id, '8f32e27e-e1a2-4bf3-8704-d3e48096d9cb');
+  assert.equal(config.r2_buckets?.[0]?.bucket_name, 'guildalf-media');
+  const patterns = (config.routes ?? []).map((r) => r.pattern);
+  assert.deepEqual(patterns, ['guild.coloradostartups.org', 'community.coloradostartups.org']);
+  assert.equal(patterns.includes('coloradostartups.org'), false);
+  assert.equal(patterns.some((p) => p.includes('*')), false);
+  assert.equal(config.vars?.SITE_URL, CANONICAL_GUILD_ORIGIN);
+  assert.equal(config.vars?.MAIN_SITE_URL, 'https://coloradostartups.org');
+  assert.equal(config.vars?.INBOUND_EMAIL_DOMAIN, 'guild.coloradostartups.org');
+});
+
+test('founders handoff and readiness gate doc exists and passes PII & prose hygiene guard', () => {
+  const docPath = 'docs/founders-handoff-and-readiness.md';
+  const doc = readFileSync(join(GUILD_ROOT, docPath), 'utf8');
+  assert.deepEqual(scanContent(docPath, doc), []);
+  assert.equal(doc.includes('\u2014'), false, 'em dash found');
+  assert.equal(doc.includes(' \u2013 '), false, 'spaced en dash found');
+  assert.match(doc, /Colorado-Startups\/guild#16|guild#16/);
+  assert.match(doc, /Colorado-Startups\/guild-private#8|guild-private#8/);
+  assert.match(doc, /\?level=&track=/);
+});
+
 test('wrangler.jsonc enables webcrypto_modern_algorithms and keeps Webseidon SSO issuer isolated from Guild host', () => {
   const raw = readFileSync(join(GUILD_ROOT, 'wrangler.jsonc'), 'utf8');
   const stripped = raw.replace(/^\s*\/\/.*$/gm, '');
