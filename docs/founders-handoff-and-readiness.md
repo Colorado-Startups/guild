@@ -47,12 +47,12 @@ Rules:
 | # | Readiness Gate | Required Evidence | Owner | Status (`2026-12-30`) | Tracking |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Strict session, cookie & D1 isolation | Automated config/cookie tests + mutual `403` RP/issuer guards + live header/cookie check | Engineering | Pass | This doc + `src/worker.test.ts` |
-| 2 | End-to-end `?level=&track=` referral handoff | Unit/DOM/SSR tests + live round-trip check across `/founders/`, `guild/`, `guild/tiers`, and `community` `301` | Engineering | Pass (verifies live after deploy) | [`guildalf#99`](https://github.com/Colorado-Startups/guildalf/pull/99) (`084e1cd`), [`website#683`](https://github.com/Colorado-Startups/website/pull/683) |
+| 2 | End-to-end `?level=&track=` referral handoff | Unit/DOM/SSR tests + live round-trip check across `/founders/`, `guild/`, `guild/tiers`, and `community` `301` | Engineering | **Pending** (`guildalf#99` merged, `website#683` open, live check pending) | [`guildalf#99`](https://github.com/Colorado-Startups/guildalf/pull/99) (`084e1cd`), [`website#683`](https://github.com/Colorado-Startups/website/pull/683) |
 | 3 | First founder OAuth login & tier session | Completed GitHub OAuth callback setting `HttpOnly; Secure; SameSite=Lax` cookie and expected tier | Owner / Ops | **Open** | [guild-private#8](https://github.com/Colorado-Startups/guild-private/issues/8) |
 | 4 | Waitlist admission handoff | Authorized synthetic waitlist entry checked through `docs/runbooks/waitlist-admission.md` | Owner / Ops | **Open** | [guild-private#8](https://github.com/Colorado-Startups/guild-private/issues/8) |
 | 5 | Human-only moderation queue active | Authorized synthetic flag created via `POST /api/flags` and resolved by a human steward per `docs/runbooks/moderation.md` | Owner / Ops | **Open** | [guild-private#8](https://github.com/Colorado-Startups/guild-private/issues/8) |
 | 6 | Zero deploy blockers | Clean-checkout declared/verified Wrangler executable resolving `npm run deploy` without global install assumptions | Engineering | **Open** | [guild#16](https://github.com/Colorado-Startups/guild/issues/16) |
-| 7 | Explicit owner sign-off to restore `/` mount | Paul approves mounting `<FounderLevels />` back on `coloradostartups.org/` (`website/site/src/pages/index.astro`) while keeping `/founders/` intact | Paul (Owner) | **Open** (waits on Gates 3 to 6) | Board `#34` / Board `#13` |
+| 7 | Explicit owner sign-off to restore `/` mount | Owner approves mounting `<FounderLevels />` back on `coloradostartups.org/` (`website/site/src/pages/index.astro`) while keeping `/founders/` intact | Owner | **Open** (waits on Gates 3 to 6) | Board `#34` / Board `#13` |
 
 ## Cross-Links
 
