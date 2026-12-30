@@ -26,6 +26,7 @@
 | GET /login & GET /security | HTTP 200 with strict CSP; visually verified live on `guild.coloradostartups.org` with green `Edge TLS: pq:X25519MLKEM768` badge. |
 | POST /auth/logout (`Sec-Fetch-Site: cross-site`) | HTTP 403 `csrf_origin_mismatch` even with matching `Origin`. |
 | POST /auth/webseidon/sso | HTTP 401 `missing_header` on Guild origin; HTTP 403 `csrf_origin_mismatch` from `https://coloradostartups.org`. |
+| Referral handoff check, 2026-12-30 (`guild@893ec31`, `guildalf@084e1cd`, Worker `92e1649a-ce9c-4025-a8d4-1578cb0fb643`, `website@246ad808`) | Live Chrome DevTools + `curl`: `GET /health` `200` (`d1: true`, `r2: true`), `GET /api/auth/status` (`host_only: true`, `isolated_from_website: true`), `HEAD community.coloradostartups.org/?level=L3&track=capital` and `/tiers?level=L3&track=capital` `301` preserving query, `/?level=L3&track=capital` renders `data-referral-handoff="true"` + `Level 3 Timberline (Capital-Led Track)` HUD, `/tiers?level=L3&track=capital` sets `aria-current="true"` on `Capital-Led Track` and `Preview Level 3`, `0` `private_metric_usd` leaks across `/api/halls`, `/api/topics`, `/api/tiers`, `0` cookies, `0` `Set-Cookie`, `0px` overflow; `coloradostartups.org/` has `0` `[data-ascent-stage]` and `/founders/?level=L3&track=capital_led#waitlist` initializes `L3` + `capital` + `stage="growth"` + `[data-guild-cta]`. |
 
 ## Navigation and publication
 
