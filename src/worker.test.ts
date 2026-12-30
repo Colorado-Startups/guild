@@ -167,6 +167,23 @@ test('upstream bump starts from reviewed main and uses the same pull request bas
   }
 });
 
+test('wrangler.jsonc enables webcrypto_modern_algorithms and keeps Webseidon SSO issuer isolated from Guild host', () => {
+  const raw = readFileSync(join(GUILD_ROOT, 'wrangler.jsonc'), 'utf8');
+  const stripped = raw.replace(/^\s*\/\/.*$/gm, '');
+  const config = JSON.parse(stripped) as {
+    compatibility_flags?: string[];
+    vars?: Record<string, string>;
+  };
+  assert.ok(config.compatibility_flags?.includes('webcrypto_modern_algorithms'));
+  assert.equal(config.vars?.SITE_URL, CANONICAL_GUILD_ORIGIN);
+  assert.equal(config.vars?.WEBSEIDON_SSO_ISSUER, 'https://coloradostartups.org');
+  assert.notEqual(config.vars?.WEBSEIDON_SSO_ISSUER, config.vars?.SITE_URL);
+  assert.equal(config.vars?.WEBSEIDON_SSO_AUDIENCE, 'guildalf');
+  assert.equal(raw.includes('PQ_SIGNING_SEED_V2":'), false);
+  assert.equal(raw.includes('PQ_KEM_PRIVATE_SEED_V1":'), false);
+  assert.equal(raw.includes('PASSWORD_PEPPER":'), false);
+});
+
 const wikiWorkflow = readFileSync(join(GUILD_ROOT, '.github/workflows/wiki.yml'), 'utf8');
 
 test('wiki publishes current reviewed main and reports the checked-out source SHA', () => {
