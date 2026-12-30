@@ -18,7 +18,7 @@ flowchart LR
 | Setting | Value |
 |---|---|
 | Canonical Domain | `https://guild.coloradostartups.org` (with `301` from `community.coloradostartups.org`) |
-| Progression Tiers | Decision 131 `L0` Trailhead to `L5` 14er (`private_metric_usd` server-only) |
+| Progression Tiers | Decision 131 Level 0 Trailhead to Level 5 14er (`private_metric_usd` server-only) |
 | Regional Hubs | 7 Colorado Regions (`Photon Mountain`, `Fluxon Ridge`, `Plasma Prairie`, `Neuron Basin`, `Graviton Upland`, `Therma Mesa`, `Zeolite Plateau`) |
 | Karma & Recognition | Rolling 30d/90d `Sparks`, permanent `Renown`, and 8 Trophies |
 | Public Board & Wiki | [Board #34](https://github.com/orgs/Colorado-Startups/projects/34) has session-sized feature/refactor mini-plans; [Issues](https://github.com/Colorado-Startups/guild/issues) hold defects and bounded fixes; [Wiki](https://github.com/Colorado-Startups/guild/wiki) publication is separate from PR merge |
