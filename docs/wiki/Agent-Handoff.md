@@ -11,6 +11,7 @@
 | Work | Destination and next proof |
 | --- | --- |
 | GL-1 PQ encrypted logins, Webseidon SSO & Quest Badge Bridge | Completed (`guildalf` `PR #94` `a9c220f`, `guild` `PR #28` `f2a0a49`). PQ secrets provisioned, remote D1 migration `0009` applied on `guildalf-db`, and Worker version `bfbcfbd9-d631-43ac-b25c-323d52a99e5e` verified live on `2026-12-30`. |
+| GL-3 `character-kit` discovery cards, CSRF gate & cookie normalization | Completed (`guildalf` `PR #97` `bab3777`, `guild` `PR #31` `045293a`). Worker version `cfe42a6d-6acc-4291-b4ac-a12e293387a1` verified live on `2026-12-30` (`/.well-known/agent-card.json`, `/mcp/server-card`, `Sec-Fetch-Site` + `Origin` CSRF, base64url session signing with legacy hex dual-verify/rotation). |
 | Founders Guild isolation & `/founders/` quest handoff (Board #34 P1) | Next queued Board #34 P1 mini-plan (`?level=&track=` referral docs/checks and homepage re-enable readiness gate), coordinated with [Issue #16](https://github.com/Colorado-Startups/guild/issues/16). |
 | Clean-checkout deployment tooling | [Issue #16](https://github.com/Colorado-Startups/guild/issues/16). Establish a declared reproducible Wrangler executable before calling a clean deployment path verified. |
 | Aggregate regional adventure feed | Session-sized mini-plan on [Board #34](https://github.com/orgs/Colorado-Startups/projects/34). Preserve zero-PII output and canonical regions; do not combine unrelated defects into this feature. |
