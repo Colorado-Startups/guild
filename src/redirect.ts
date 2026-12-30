@@ -4,7 +4,12 @@
 export const CANONICAL_GUILD_ORIGIN = 'https://guild.coloradostartups.org';
 export const LEGACY_COMMUNITY_HOST = 'community.coloradostartups.org';
 const LEGACY_HALL_SLUGS: Readonly<Record<string, string>> = {
-  'therma-mesa': 'therma-caldera',
+  'space-peak': 'fluxon-ridge',
+  'fusion-canyon': 'plasma-prairie',
+  'genome-basin': 'neuron-basin',
+  'aero-plateau': 'graviton-upland',
+  'therma-caldera': 'therma-mesa',
+  'helios-mesa': 'zeolite-plateau',
 };
 
 function normalizeHallPath(pathname: string): string {

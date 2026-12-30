@@ -123,33 +123,33 @@ const REGION_META = {
     cities: ["Boulder", "Golden", "Arvada", "Denver"],
     summary: "Boulder, Golden, Arvada, and Denver quantum, photonics, and software founders.",
   },
-  "space-peak": {
-    title: "Space Peak",
+  "fluxon-ridge": {
+    title: "Fluxon Ridge",
     cities: ["Colorado Springs", "Fountain"],
     summary: "Colorado Springs and Fountain aerospace, defense, and orbital systems builders.",
   },
-  "fusion-canyon": {
-    title: "Fusion Canyon",
+  "plasma-prairie": {
+    title: "Plasma Prairie",
     cities: ["Fort Collins", "Loveland", "Windsor", "Greeley"],
     summary: "Fort Collins, Loveland, Windsor, and Greeley clean-energy, hardware, and deep-tech builders.",
   },
-  "genome-basin": {
-    title: "Genome Basin",
+  "neuron-basin": {
+    title: "Neuron Basin",
     cities: ["Aurora", "Glendale", "Cherry Hills Village"],
     summary: "Aurora, Glendale, and Cherry Hills Village biotech, health, and life sciences founders.",
   },
-  "aero-plateau": {
-    title: "Aero Plateau",
+  "graviton-upland": {
+    title: "Graviton Upland",
     cities: ["Centennial", "Lone Tree", "Greenwood Village"],
     summary: "Centennial, Lone Tree, and Greenwood Village aviation and autonomous systems hub.",
   },
-  "therma-caldera": {
-    title: "Therma Caldera",
+  "therma-mesa": {
+    title: "Therma Mesa",
     cities: ["Durango", "Bayfield", "Ignacio"],
     summary: "Durango, Bayfield, and Ignacio geothermal, rural tech, and Southwest Colorado builders.",
   },
-  "helios-mesa": {
-    title: "Helios Mesa",
+  "zeolite-plateau": {
+    title: "Zeolite Plateau",
     cities: ["Grand Junction", "Fruita", "Palisade"],
     summary: "Grand Junction, Fruita, and Palisade Western Slope founders and builders.",
   },

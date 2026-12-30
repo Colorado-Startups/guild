@@ -49,23 +49,37 @@ test('canonical guild.coloradostartups.org passes through without redirect', () 
   assert.equal(resolveLegacyRedirect(req), null);
 });
 
-test('legacy /halls/therma-mesa redirects in a single hop on both hosts preserving subpath and query', () => {
-  for (const host of ['guild.coloradostartups.org', 'community.coloradostartups.org']) {
-    for (const suffix of ['', '/', '/topics?sort=new']) {
-      const getRes = resolveLegacyRedirect(new Request(`https://${host}/halls/therma-mesa${suffix}`, { method: 'GET' }));
-      assert.ok(getRes, `${host}${suffix}`);
-      assert.equal(getRes.status, 301);
-      assert.equal(getRes.headers.get('location'), `${CANONICAL_GUILD_ORIGIN}/halls/therma-caldera${suffix}`);
+test('legacy Decision 152 hall slugs redirect in a single hop on both hosts preserving subpath and query', () => {
+  const legacyPairs: Array<[string, string]> = [
+    ['space-peak', 'fluxon-ridge'],
+    ['fusion-canyon', 'plasma-prairie'],
+    ['genome-basin', 'neuron-basin'],
+    ['aero-plateau', 'graviton-upland'],
+    ['therma-caldera', 'therma-mesa'],
+    ['helios-mesa', 'zeolite-plateau'],
+  ];
+  for (const [oldSlug, newSlug] of legacyPairs) {
+    for (const host of ['guild.coloradostartups.org', 'community.coloradostartups.org']) {
+      for (const suffix of ['', '/', '/topics?sort=new']) {
+        const getRes = resolveLegacyRedirect(
+          new Request(`https://${host}/halls/${oldSlug}${suffix}`, { method: 'GET' }),
+        );
+        assert.ok(getRes, `${host}/halls/${oldSlug}${suffix}`);
+        assert.equal(getRes.status, 301);
+        assert.equal(getRes.headers.get('location'), `${CANONICAL_GUILD_ORIGIN}/halls/${newSlug}${suffix}`);
+      }
+      const postRes = resolveLegacyRedirect(
+        new Request(`https://${host}/halls/${oldSlug}/topics?x=1`, { method: 'POST', body: '{}' }),
+      );
+      assert.ok(postRes, `${host}/halls/${oldSlug}`);
+      assert.equal(postRes.status, 308);
+      assert.equal(postRes.headers.get('location'), `${CANONICAL_GUILD_ORIGIN}/halls/${newSlug}/topics?x=1`);
     }
-    const postRes = resolveLegacyRedirect(
-      new Request(`https://${host}/halls/therma-mesa/topics?x=1`, { method: 'POST', body: '{}' }),
-    );
-    assert.ok(postRes, host);
-    assert.equal(postRes.status, 308);
-    assert.equal(postRes.headers.get('location'), `${CANONICAL_GUILD_ORIGIN}/halls/therma-caldera/topics?x=1`);
   }
-  // Prefix lookalikes must not rewrite.
-  assert.equal(resolveLegacyRedirect(new Request('https://guild.coloradostartups.org/halls/therma-mesa-extra')), null);
+  // Canonical restored/renamed slugs and prefix lookalikes must not rewrite.
+  assert.equal(resolveLegacyRedirect(new Request('https://guild.coloradostartups.org/halls/therma-mesa')), null);
+  assert.equal(resolveLegacyRedirect(new Request('https://guild.coloradostartups.org/halls/fluxon-ridge')), null);
+  assert.equal(resolveLegacyRedirect(new Request('https://guild.coloradostartups.org/halls/space-peak-extra')), null);
 });
 
 test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 7 canonical regions', () => {
@@ -77,6 +91,28 @@ test('buildHalls generates zero-PII dist/halls.json with 6 tiers and 7 canonical
     assert.equal(payload.halls.length, 15);
     const regions = payload.halls.filter((h) => h.category === 'region');
     assert.equal(regions.length, 7);
+    assert.deepEqual(
+      regions.map((r) => r.slug),
+      [
+        'photon-mountain',
+        'fluxon-ridge',
+        'plasma-prairie',
+        'neuron-basin',
+        'graviton-upland',
+        'therma-mesa',
+        'zeolite-plateau',
+      ],
+    );
+    for (const legacySlug of [
+      'space-peak',
+      'fusion-canyon',
+      'genome-basin',
+      'aero-plateau',
+      'therma-caldera',
+      'helios-mesa',
+    ]) {
+      assert.equal(regions.some((r) => r.slug === legacySlug), false, `Legacy slug leaked: ${legacySlug}`);
+    }
     for (const hall of payload.halls) {
       assert.ok(hall.slug && !hall.slug.includes('undefined'), hall.slug);
       assert.ok(hall.title && !hall.title.includes('undefined'), hall.title);
