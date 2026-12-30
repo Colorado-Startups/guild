@@ -6,6 +6,10 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
+function formatLevelLabel(code) {
+  return String(code || "").replace(/^L([0-5])$/i, "Level $1");
+}
+
 function scanOutsideQuotes(text, onUnquoted) {
   let quote = null;
   let atScalarStart = true;
@@ -174,7 +178,7 @@ export function buildHalls(root = ROOT) {
     }
     return {
       slug: t.hall,
-      title: `${t.code} ${t.name} (${t.band})`,
+      title: `${formatLevelLabel(t.code)} ${t.name} (${t.band})`,
       category: "level",
       tier_code: t.code,
       band: t.band,
