@@ -9,6 +9,7 @@
 | Engine source | [product.lock](https://github.com/Colorado-Startups/guild/blob/main/product.lock) is authoritative. [bump.yml](https://github.com/Colorado-Startups/guild/blob/main/.github/workflows/bump.yml) starts from reviewed main and opens a draft PR against the same base. No automatic latest-main upgrade. |
 | Work tracking | [Board #34](https://github.com/orgs/Colorado-Startups/projects/34) holds session-sized improvements. [Issues](https://github.com/Colorado-Startups/guild/issues) hold bounded defects. Do not infer an empty backlog from closed bootstrap Issues. |
 | Deployment prerequisite | [Issue #16](https://github.com/Colorado-Startups/guild/issues/16) tracks the clean-checkout Wrangler dependency gap. Consult its current state before following deployment instructions. |
+| Isolation & readiness gate | [Founders Handoff & Readiness Gate](https://github.com/Colorado-Startups/guild/blob/main/docs/founders-handoff-and-readiness.md) covers strict D1/cookie/RP isolation from `coloradostartups.org`, bidirectional `?level=&track=` referral handoff, and the 7-gate checklist before returning `<FounderLevels />` to `/` (linked to [guild-private#8](https://github.com/Colorado-Startups/guild-private/issues/8) and [guild#16](https://github.com/Colorado-Startups/guild/issues/16)). |
 | Public data | Aggregate hall/region output only. No member-level records, personal addresses, private financial figures or secret values in this repository or wiki. |
 
 ## Observed live behavior

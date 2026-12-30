@@ -2,7 +2,8 @@
 
 | Boundary | Configuration and invariant |
 | --- | --- |
-| Canonical origin | https://guild.coloradostartups.org. src/redirect.ts rejects external/protocol-relative redirect targets and preserves paths and queries. |
+| Canonical origin | https://guild.coloradostartups.org. src/redirect.ts rejects external/protocol-relative redirect targets and preserves paths and queries (including `?level=&track=` referrals). |
+| Referral handoff & homepage gate | [docs/founders-handoff-and-readiness.md](https://github.com/Colorado-Startups/guild/blob/main/docs/founders-handoff-and-readiness.md) defines bidirectional `?level=&track=` normalization (`L0` to `L5`, `revenue`/`revenue_led`/`revenue-led`, `capital`/`capital_led`/`capital-led`), strict D1/R2/cookie/RP isolation from `coloradostartups.org`, and the 7-gate homepage re-enable checklist. |
 | Engine provenance | Read root product.lock and scripts/sync-upstream.mjs. PR #13 established the historical 595e9eb baseline; older wiki text named a different baseline. Neither historical value replaces the current lock or proves a deployment. Never edit generated .upstream directly. |
 | Change path | Engine change through a reviewed upstream PR, explicit lock update and Guild PR. Deployment and live verification remain separate from merge. |
 | Community config | guild.config.yaml and scripts/build-halls.mjs define Decision 131 progression, regions and aggregate feed generation. |
