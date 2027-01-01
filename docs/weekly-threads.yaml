@@ -1,11 +1,11 @@
 # Approved weekly community thread openers, consolidated from Colorado-Startups/website
-# (formerly data/communitas/threads.yaml). Each opener asks exactly one question,
+# (formerly the legacy weekly thread library). Each opener asks exactly one question,
 # matching the Monday Welcome, Wednesday Asks and Offers, and Friday Colorado Wins rhythm.
 #
 # Founders come first: every opener speaks to founders before anyone else.
 # Wednesday Asks and Offers is the one thread where service providers share offers
 # or promote their own work. Openers never mention anyone.
-# "The future is bright" is Paul's own closing line, so Guildalf does not use it.
+# "The future is bright" is the owner's own closing line, so Guildalf does not use it.
 
 - id: mon-welcome-1
   day: mon
